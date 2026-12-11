@@ -7,10 +7,18 @@ import { ENDPOINTS, clearSessionToken, getSessionToken, type NpsDados } from "./
 // da sessão (isolamento por tenant no n8n).
 async function fetchDados(): Promise<NpsDados> {
   const token = getSessionToken();
+  // (2) Sem sessão válida, NUNCA se chama a API: nem a requisição sai.
+  // A rota do Dashboard só é alcançável autenticado (guarda <Authenticated>
+  // + authProvider.check), então isto é defesa em profundidade.
+  if (!token) {
+    const err = new Error("Sessão expirada. Faça login novamente.") as Error & { statusCode: number };
+    err.statusCode = 401;
+    throw err;
+  }
   const res = await fetch(ENDPOINTS.dados, {
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Authorization: `Bearer ${token}`,
     },
   });
   if (res.status === 401) {
