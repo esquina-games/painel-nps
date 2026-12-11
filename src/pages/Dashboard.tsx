@@ -3,10 +3,24 @@ import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import type { NpsDados } from "../config";
 
-function categoria(nota: number): string {
+function categoria(nota: number): "promotor" | "neutro" | "detrator" {
+  if (nota >= 9) return "promotor";
+  if (nota >= 7) return "neutro";
+  return "detrator";
+}
+
+function rotuloCategoria(nota: number): string {
   if (nota >= 9) return "Promotor";
   if (nota >= 7) return "Neutro";
   return "Detrator";
+}
+
+// Frase em linguagem simples para o dono da clínica ler o score.
+function veredito(scoreNps: number, total: number): string {
+  if (total === 0) return "Ainda não há respostas para avaliar.";
+  if (scoreNps >= 50) return "Seus pacientes recomendam você.";
+  if (scoreNps >= 0) return "Seus pacientes estão divididos — há espaço para encantar mais.";
+  return "Mais detratores que promotores — vale olhar os comentários.";
 }
 
 export function Dashboard() {
@@ -31,7 +45,7 @@ export function Dashboard() {
 
   if (isPending) {
     return (
-      <div className="page">
+      <div className="page estado">
         <p className="muted">Carregando os dados da sua empresa…</p>
       </div>
     );
@@ -39,7 +53,7 @@ export function Dashboard() {
 
   if (isError || !dados) {
     return (
-      <div className="page">
+      <div className="page estado">
         <div className="card">
           <h1>Não foi possível carregar o painel</h1>
           <p className="muted">
@@ -58,69 +72,106 @@ export function Dashboard() {
     dados.total > 0
       ? Math.round(((dados.promotores - dados.detratores) / dados.total) * 100)
       : 0;
+  const media = Math.max(0, Math.min(10, Number(dados.media) || 0));
+  const pct = (n: number) => (dados.total > 0 ? (n / dados.total) * 100 : 0);
 
   return (
     <div className="page">
       <header className="topbar">
         <div>
           <h1>{dados.companyName}</h1>
-          <p className="muted">Painel NPS — respostas da sua empresa</p>
+          <p>Respostas da pesquisa de satisfação da sua empresa</p>
         </div>
         <button className="secondary" onClick={() => logout()}>Sair</button>
       </header>
 
-      <section className="kpis">
-        <div className="kpi">
-          <span className="kpi-label">Score NPS</span>
-          <span className="kpi-value">{scoreNps}</span>
-          <span className="kpi-sub">média das notas: {dados.media}</span>
+      {/* Herói: um painel só, com o score em Fraunces gigante, a régua
+          0–10 com o marcador na nota média e a distribuição empilhada. */}
+      <section className="hero" aria-label="Resumo da pesquisa">
+        <div className="hero-topo">
+          <div className="hero-score" aria-label={`Score NPS ${scoreNps}`}>
+            {scoreNps}
+            <small> /100</small>
+          </div>
+          <p className="hero-veredito">{veredito(scoreNps, dados.total)}</p>
         </div>
-        <div className="kpi">
-          <span className="kpi-label">Total de respostas</span>
-          <span className="kpi-value">{dados.total}</span>
+        <p className="hero-meta">
+          <b>{dados.total} {dados.total === 1 ? "resposta" : "respostas"}</b>
+          {" · "}nota média <b>{dados.media}</b>
+        </p>
+
+        <div className="regua sobre-escuro">
+          <div
+            className="regua-trilho"
+            role="img"
+            aria-label={`Nota média ${dados.media} numa escala de 0 a 10: 0 a 6 detratores, 7 e 8 neutros, 9 e 10 promotores`}
+          >
+            <div className="regua-zona detratores" />
+            <div className="regua-zona neutros" />
+            <div className="regua-zona promotores" />
+            <div className="regua-marcador" style={{ left: `${(media / 10) * 100}%` }} />
+          </div>
+          <div className="regua-rotulos" aria-hidden="true">
+            <span><b>0</b></span>
+            <span><b>5</b></span>
+            <span><b>10</b></span>
+          </div>
         </div>
-        <div className="kpi promotores">
-          <span className="kpi-label">Promotores (9–10)</span>
-          <span className="kpi-value">{dados.promotores}</span>
+
+        <div
+          className="distribuicao"
+          role="img"
+          aria-label={`${dados.promotores} promotores, ${dados.neutros} neutros e ${dados.detratores} detratores`}
+        >
+          <div className="seg-promotores" style={{ width: `${pct(dados.promotores)}%` }} />
+          <div className="seg-neutros" style={{ width: `${pct(dados.neutros)}%` }} />
+          <div className="seg-detratores" style={{ width: `${pct(dados.detratores)}%` }} />
         </div>
-        <div className="kpi neutros">
-          <span className="kpi-label">Neutros (7–8)</span>
-          <span className="kpi-value">{dados.neutros}</span>
-        </div>
-        <div className="kpi detratores">
-          <span className="kpi-label">Detratores (0–6)</span>
-          <span className="kpi-value">{dados.detratores}</span>
+        <div className="distribuicao-legenda">
+          <span><b>{dados.promotores}</b> promotores</span>
+          <span><b>{dados.neutros}</b> neutros</span>
+          <span><b>{dados.detratores}</b> detratores</span>
         </div>
       </section>
 
-      <section className="card">
-        <h2>Respostas</h2>
+      <section className="respostas">
+        <div className="respostas-cabecalho">
+          <h2>Respostas</h2>
+          <p>{dados.total} {dados.total === 1 ? "resposta" : "respostas"} no total</p>
+        </div>
         {dados.respostas.length === 0 ? (
-          <p className="muted">Ainda não há respostas registradas.</p>
+          <p className="muted">
+            Ainda não há respostas registradas. Quando um paciente responder a
+            pesquisa, a nota e o comentário aparecem aqui.
+          </p>
         ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Paciente</th>
-                <th>Nota</th>
-                <th>Data</th>
-                <th>Comentário</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dados.respostas.map((r, i) => (
-                <tr key={`${r.personName}-${r.data}-${i}`}>
-                  <td>{r.personName}</td>
-                  <td>
-                    <span className={`nota ${categoria(r.nota).toLowerCase()}`}>{r.nota}</span>{" "}
-                    <span className="muted small">{categoria(r.nota)}</span>
-                  </td>
-                  <td>{r.data}</td>
-                  <td>{r.comentario || "—"}</td>
+          <div className="tabela-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Paciente</th>
+                  <th scope="col">Nota</th>
+                  <th scope="col">Data</th>
+                  <th scope="col">Comentário</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {dados.respostas.map((r, i) => (
+                  <tr key={`${r.personName}-${r.data}-${i}`}>
+                    <td className="nome">{r.personName}</td>
+                    <td>
+                      <span className={`nota ${categoria(r.nota)}`}>
+                        <span className="nota-valor">{r.nota}</span>
+                        {rotuloCategoria(r.nota)}
+                      </span>
+                    </td>
+                    <td className="data">{r.data}</td>
+                    <td className="comentario">{r.comentario || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </div>

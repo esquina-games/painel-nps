@@ -25,6 +25,14 @@ Base: `https://n8n.esquinaco.com.br/webhook/nps-painel`
 | GET | `/auth-google` | fluxo Google OAuth → emite o token de sessão |
 | GET | `/dados` | header `Authorization: Bearer <sessionToken>` → `{ companyName, media, total, promotores, neutros, detratores, respostas: [{ personName, nota, data, comentario }] }` |
 
+## Identidade visual
+
+Ver `DESIGN.md`: conceito "a régua do sorriso" — Pinho `#14312B`, Menta
+`#E9F2ED`, Sorriso `#1F7A64`, Âmbar `#9A6B14`, Coral `#B23A26`;
+Fraunces (display) + Inter (texto). Login em duas metades, dashboard com
+herói verde + régua 0–10 com marcador na média + barra de distribuição
+empilhada (sem grade de cards de KPI).
+
 ## Login
 
 - **Link mágico:** informe o e-mail, receba o link e abra-o. O link traz
