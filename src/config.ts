@@ -54,14 +54,16 @@ export interface SurveyMeta {
 }
 
 // Tema visual por tenant. Vem do backend; o painel aplica como variáveis
-// CSS. O padrão (quando o backend não manda tema) é neutro, sem identidade
-// de nenhuma empresa.
+// CSS. O padrão (quando o backend não manda tema) é o da "régua do
+// sorriso" (pinho/menta/sorriso), não um neutro genérico.
 export interface PainelTheme {
   ink: string;
   paper: string;
   surface: string;
   muted: string;
   accent: string;
+  accentDeep: string;
+  accentSoft: string;
   line: string;
   good: string;
   mid: string;

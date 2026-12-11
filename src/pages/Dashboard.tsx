@@ -70,6 +70,8 @@ export function Dashboard() {
     "--surface": theme.surface,
     "--muted": theme.muted,
     "--accent": theme.accent,
+    "--accent-deep": theme.accentDeep,
+    "--accent-soft": theme.accentSoft,
     "--line": theme.line,
     "--good": theme.good,
     "--mid": theme.mid,
