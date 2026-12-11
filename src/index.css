@@ -1,51 +1,57 @@
-/* Painel NPS — identidade "a régua do sorriso" (ver DESIGN.md).
-   Tokens: Pinho #14312B, Papel #FCFDFC, Menta #E9F2ED, Sorriso #1F7A64,
-   Âmbar #9A6B14, Coral #B23A26. Display: Fraunces. Texto/UI: Inter. */
+/* Painel — identidade genérica e agnóstica (ver DESIGN.md).
+   O painel NÃO tem cor de nenhuma empresa: os tokens abaixo são o
+   padrão neutro. O tema da Company vem do backend (endpoint /dados)
+   e é aplicado como variáveis CSS inline no Dashboard.
+   Display: Fraunces. Texto/UI: Inter.
+   Tons semânticos (good/mid/bad) são dos dados, não de marca. */
 
 :root {
-  --pinho: #14312b;
-  --pinho-fundo: #0f2620;
-  --papel: #fcfdfc;
-  --menta: #e9f2ed;
-  --menta-linha: #d8e2dc;
-  --sorriso: #1f7a64;
-  --sorriso-escuro: #155c4b;
-  --sorriso-claro: #ddefe7;
-  --ambar: #9a6b14;
-  --ambar-claro: #f6ebcf;
-  --ambar-escuro: #6b4e0b;
-  --coral: #b23a26;
-  --coral-claro: #f7ddd6;
-  --coral-escuro: #7e2a1a;
-  --tinta: #1d2b26;
-  --cinza: #5b6b64;
+  --ink: #1f2937;
+  --ink-deep: #111827;
+  --paper: #f8f8f6;
+  --surface: #ffffff;
+  --line: #e5e7eb;
+  --accent: #334155;
+  --accent-deep: #1e293b;
+  --accent-soft: #e2e8f0;
+  --muted: #6b7280;
+  --good: #1f7a64;
+  --good-soft: #ddefe7;
+  --good-text: #155c4b;
+  --mid: #9a6b14;
+  --mid-soft: #f6ebcf;
+  --mid-text: #6b4e0b;
+  --mid-bar: #d9a441;
+  --bad: #b23a26;
+  --bad-soft: #f7ddd6;
+  --bad-text: #7e2a1a;
   --fonte-display: "Fraunces", Georgia, "Times New Roman", serif;
   --fonte-texto: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-family: var(--fonte-texto);
-  color: var(--tinta);
-  background: var(--menta);
+  color: var(--ink);
+  background: var(--paper);
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--menta); }
-a { color: var(--sorriso-escuro); }
+body { margin: 0; background: var(--paper); }
+a { color: var(--accent-deep); }
 
-/* Foco de teclado sempre visível — contorno grosso em Sorriso. */
+/* Foco de teclado sempre visível. */
 :focus-visible {
-  outline: 3px solid var(--sorriso);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
 .page { max-width: 1024px; margin: 0 auto; padding: 32px 20px 64px; }
-.muted { color: var(--cinza); }
+.muted { color: var(--muted); }
 .small { font-size: 13px; line-height: 1.5; }
 .ok {
-  background: var(--sorriso-claro); color: var(--sorriso-escuro);
+  background: var(--good-soft); color: var(--good-text);
   border-radius: 10px; padding: 14px 16px; line-height: 1.5;
 }
 .err {
-  background: var(--coral-claro); color: var(--coral-escuro);
+  background: var(--bad-soft); color: var(--bad-text);
   border-radius: 10px; padding: 14px 16px; line-height: 1.5;
 }
 
@@ -54,7 +60,7 @@ h1, h2, .display {
   font-family: var(--fonte-display);
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--tinta);
+  color: var(--ink);
 }
 h1 { font-size: 32px; line-height: 1.15; margin: 0 0 8px; }
 h2 { font-size: 24px; line-height: 1.2; margin: 0 0 8px; }
@@ -64,138 +70,131 @@ p { line-height: 1.55; }
 label { display: block; font-weight: 600; margin: 20px 0 6px; }
 input {
   width: 100%; padding: 13px 14px; font: inherit; font-size: 16px;
-  color: var(--tinta); background: var(--papel);
-  border: 1.5px solid var(--menta-linha); border-radius: 10px;
+  color: var(--ink); background: var(--surface);
+  border: 1.5px solid var(--line); border-radius: 10px;
 }
-input:focus { border-color: var(--sorriso); outline: none; box-shadow: 0 0 0 3px rgba(31, 122, 100, 0.18); }
-button, .btn-google {
+input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(51, 65, 85, 0.18); }
+button {
   display: block; width: 100%; margin-top: 16px; padding: 13px 16px;
-  border: none; border-radius: 10px; background: var(--pinho); color: #fff;
+  border: none; border-radius: 10px; background: var(--ink); color: #fff;
   font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
   text-align: center; text-decoration: none;
 }
-button:hover, .btn-google:hover { background: var(--pinho-fundo); }
+button:hover { background: var(--ink-deep); }
 button:disabled { opacity: 0.6; cursor: default; }
 button.secondary {
   width: auto; margin-top: 0; padding: 10px 18px;
-  background: transparent; color: var(--pinho);
-  border: 1.5px solid var(--pinho);
+  background: transparent; color: var(--ink);
+  border: 1.5px solid var(--ink);
 }
-button.secondary:hover { background: var(--sorriso-claro); }
-.btn-google { background: var(--papel); color: var(--tinta); border: 1.5px solid var(--menta-linha); }
-.btn-google:hover { background: var(--menta); border-color: var(--sorriso); }
+button.secondary:hover { background: var(--accent-soft); }
 button.link {
-  background: none; color: var(--sorriso-escuro); width: auto; padding: 0;
+  background: none; color: var(--accent-deep); width: auto; padding: 0;
   margin: 0; font-size: 14px; text-decoration: underline;
   text-underline-offset: 3px;
 }
-.divider { text-align: center; color: var(--cinza); margin: 24px 0 4px; }
+.divider { text-align: center; color: var(--muted); margin: 24px 0 4px; }
+.google-btn { display: flex; justify-content: center; margin-top: 16px; }
+.google-btn > div { width: 100%; max-width: 320px; }
 
-/* ---------- Régua 0–10 (o elemento memorável) ---------- */
+/* ---------- Escala (o elemento memorável) ---------- */
 .regua { margin: 28px 0 8px; }
 .regua-trilho {
   position: relative; display: flex; height: 14px; border-radius: 999px;
   overflow: visible;
 }
 .regua-zona { height: 100%; }
-.regua-zona.detratores { flex: 7 1 0; background: var(--coral); border-radius: 999px 0 0 999px; }
-.regua-zona.neutros { flex: 2 1 0; background: #d9a441; }
-.regua-zona.promotores { flex: 2 1 0; background: var(--sorriso); border-radius: 0 999px 999px 0; }
+.regua-zona.zona-low { background: var(--bad); border-radius: 999px 0 0 999px; }
+.regua-zona.zona-mid { background: var(--mid-bar); }
+.regua-zona.zona-high { background: var(--good); border-radius: 0 999px 999px 0; }
+.regua-zona:only-child { border-radius: 999px; }
 .regua-marcador {
   position: absolute; top: -7px; width: 4px; height: 28px;
-  background: var(--papel); border: 2px solid var(--pinho);
+  background: var(--surface); border: 2px solid var(--ink);
   border-radius: 2px; transform: translateX(-50%);
 }
 .regua-rotulos {
   display: flex; justify-content: space-between; margin-top: 10px;
-  font-size: 13px; color: var(--cinza);
+  font-size: 13px; color: var(--muted);
 }
-.regua-rotulos b { color: var(--tinta); font-weight: 600; }
-.regua-legendas { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 14px; font-size: 13px; }
-.regua-legendas span { display: inline-flex; align-items: center; gap: 7px; }
-.regua-ponto { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.regua-ponto.detratores { background: var(--coral); }
-.regua-ponto.neutros { background: #d9a441; }
-.regua-ponto.promotores { background: var(--sorriso); }
+.regua-rotulos b { color: var(--ink); font-weight: 600; }
 
-/* Régua sobre fundo escuro (herói do dashboard e login). */
-.sobre-escuro .regua-rotulos { color: #b9ccc2; }
+/* Escala sobre fundo escuro (herói do dashboard). */
+.sobre-escuro .regua-rotulos { color: #cbd5e1; }
 .sobre-escuro .regua-rotulos b { color: #fff; }
-.sobre-escuro .regua-legendas { color: #d5e4db; }
-.sobre-escuro .regua-marcador { border-color: #fff; background: var(--pinho); }
+.sobre-escuro .regua-marcador { border-color: #fff; background: var(--ink); }
 
 /* ---------- Login: duas metades ---------- */
 .login-shell { display: grid; grid-template-columns: 1fr 1fr; min-height: 100dvh; }
 .login-hero {
-  background: var(--pinho); color: #fff;
+  background: var(--ink); color: #fff;
   padding: 48px 44px; display: flex; flex-direction: column; justify-content: center;
 }
 .login-hero h1 { color: #fff; font-size: 44px; line-height: 1.08; margin: 0 0 16px; }
-.login-hero p { color: #cfe0d7; font-size: 17px; max-width: 42ch; margin: 0; }
-.login-hero .regua { margin-top: 48px; }
+.login-hero p { color: #cbd5e1; font-size: 17px; max-width: 42ch; margin: 0; }
 .login-form-lado {
-  background: var(--papel); padding: 48px 44px;
+  background: var(--surface); padding: 48px 44px;
   display: flex; flex-direction: column; justify-content: center;
 }
 .login-form { max-width: 400px; width: 100%; margin: 0 auto; }
 .login-form h2 { font-size: 28px; }
-.login-form .lede { color: var(--cinza); margin: 0 0 8px; }
+.login-form .lede { color: var(--muted); margin: 0 0 8px; }
 
 /* ---------- Dashboard ---------- */
 .topbar {
   display: flex; justify-content: space-between; align-items: flex-start;
   gap: 16px; margin-bottom: 24px;
 }
-.topbar p { margin: 0; color: var(--cinza); }
+.topbar p { margin: 0; color: var(--muted); }
 
-/* Herói: um painel verde, não uma grade de cards. */
+/* Herói: um painel escuro, não uma grade de cards. */
 .hero {
-  background: var(--pinho); color: #fff; border-radius: 20px;
+  background: var(--ink); color: #fff; border-radius: 20px;
   padding: 36px 36px 32px; margin-bottom: 32px;
 }
 .hero-topo { display: flex; gap: 32px; align-items: flex-end; flex-wrap: wrap; }
 .hero-score { font-family: var(--fonte-display); font-weight: 600; font-size: 88px; line-height: 0.9; letter-spacing: -0.02em; }
-.hero-score small { font-size: 34px; color: #9db8ac; }
+.hero-score small { font-size: 34px; color: #94a3b8; }
 .hero-veredito { font-family: var(--fonte-display); font-size: 26px; line-height: 1.25; font-weight: 500; max-width: 22ch; margin: 0; }
-.hero-meta { margin: 20px 0 0; color: #cfe0d7; font-size: 15px; }
+.hero-meta { margin: 20px 0 0; color: #cbd5e1; font-size: 15px; }
 .hero-meta b { color: #fff; font-weight: 600; }
 .hero .regua { margin-top: 32px; }
 
 /* Barra de distribuição empilhada (substitui os cards de KPI). */
 .distribuicao { display: flex; height: 18px; border-radius: 999px; overflow: hidden; margin: 26px 0 12px; }
 .distribuicao > div { height: 100%; }
-.distribuicao .seg-promotores { background: var(--sorriso); }
-.distribuicao .seg-neutros { background: #d9a441; }
-.distribuicao .seg-detratores { background: var(--coral); }
-.distribuicao-legenda { display: flex; gap: 24px; flex-wrap: wrap; font-size: 14px; color: #d5e4db; }
+.distribuicao .seg-high { background: var(--good); }
+.distribuicao .seg-mid { background: var(--mid-bar); }
+.distribuicao .seg-low { background: var(--bad); }
+.distribuicao-legenda { display: flex; gap: 24px; flex-wrap: wrap; font-size: 14px; color: #cbd5e1; }
 .distribuicao-legenda b { color: #fff; font-weight: 700; }
 
 /* Respostas como livro-razão, sem card por linha. */
 .respostas { margin-top: 8px; }
 .respostas-cabecalho { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.respostas-cabecalho p { margin: 0; color: var(--cinza); }
+.respostas-cabecalho p { margin: 0; color: var(--muted); }
 .tabela-scroll { overflow-x: auto; margin-top: 8px; }
 table { width: 100%; border-collapse: collapse; min-width: 560px; }
-th, td { text-align: left; padding: 16px 12px 16px 0; border-bottom: 1px solid var(--menta-linha); vertical-align: top; }
-th { color: var(--cinza); font-size: 13px; font-weight: 600; }
+th, td { text-align: left; padding: 16px 12px 16px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-size: 13px; font-weight: 600; }
 td { line-height: 1.5; }
 td.nome { font-weight: 600; white-space: nowrap; }
-td.data { color: var(--cinza); white-space: nowrap; font-size: 14px; }
-td.comentario { color: var(--tinta); }
+td.data { color: var(--muted); white-space: nowrap; font-size: 14px; }
+td.comentario { color: var(--ink); }
 .nota {
   display: inline-flex; align-items: center; gap: 6px;
   font-weight: 700; font-size: 14px; border-radius: 999px; padding: 3px 10px;
   white-space: nowrap;
 }
 .nota .nota-valor { font-size: 15px; }
-.nota.promotor { background: var(--sorriso-claro); color: var(--sorriso-escuro); }
-.nota.neutro { background: var(--ambar-claro); color: var(--ambar-escuro); }
-.nota.detrator { background: var(--coral-claro); color: var(--coral-escuro); }
+.nota.tone-high { background: var(--good-soft); color: var(--good-text); }
+.nota.tone-mid { background: var(--mid-soft); color: var(--mid-text); }
+.nota.tone-low { background: var(--bad-soft); color: var(--bad-text); }
 
 /* Estados de carregamento e erro. */
 .estado { max-width: 640px; margin: 64px auto; }
 .estado .card {
-  background: var(--papel); border: 1px solid var(--menta-linha);
+  background: var(--surface); border: 1px solid var(--line);
   border-radius: 16px; padding: 32px;
 }
 .estado h1 { font-size: 28px; }
@@ -214,7 +213,6 @@ td.comentario { color: var(--tinta); }
   .login-shell { grid-template-columns: 1fr; }
   .login-hero { padding: 36px 24px 28px; }
   .login-hero h1 { font-size: 34px; }
-  .login-hero .regua { margin-top: 32px; }
   .login-form-lado { padding: 32px 24px 48px; }
   .page { padding: 24px 16px 48px; }
   .hero { padding: 28px 20px 24px; border-radius: 16px; }

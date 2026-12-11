@@ -1,11 +1,11 @@
 import type { DataProvider } from "@refinedev/core";
-import { ENDPOINTS, clearSessionToken, getSessionToken, type NpsDados } from "./config";
+import { ENDPOINTS, clearSessionToken, getSessionToken, type PainelDados } from "./config";
 
 // Data provider custom do Refine: SÓ chama os endpoints n8n.
 // Não há data provider do Twenty aqui — o navegador não tem a chave
 // do Twenty e nunca a terá; o n8n devolve só os dados da Company
 // da sessão (isolamento por tenant no n8n).
-async function fetchDados(): Promise<NpsDados> {
+async function fetchDados(): Promise<PainelDados> {
   const token = getSessionToken();
   // (2) Sem sessão válida, NUNCA se chama a API: nem a requisição sai.
   // A rota do Dashboard só é alcançável autenticado (guarda <Authenticated>
@@ -32,7 +32,7 @@ async function fetchDados(): Promise<NpsDados> {
     err.statusCode = res.status;
     throw err;
   }
-  return (await res.json()) as NpsDados;
+  return (await res.json()) as PainelDados;
 }
 
 export const dataProvider: DataProvider = {
@@ -50,23 +50,23 @@ export const dataProvider: DataProvider = {
   },
 
   getOne: async () => {
-    throw new Error("getOne não é suportado pelo painel NPS.");
+    throw new Error("getOne não é suportado pelo painel.");
   },
 
   create: async () => {
-    throw new Error("create não é suportado pelo painel NPS.");
+    throw new Error("create não é suportado pelo painel.");
   },
 
   update: async () => {
-    throw new Error("update não é suportado pelo painel NPS.");
+    throw new Error("update não é suportado pelo painel.");
   },
 
   deleteOne: async () => {
-    throw new Error("deleteOne não é suportado pelo painel NPS.");
+    throw new Error("deleteOne não é suportado pelo painel.");
   },
 
   getMany: async () => {
-    throw new Error("getMany não é suportado pelo painel NPS.");
+    throw new Error("getMany não é suportado pelo painel.");
   },
 
   custom: async () => {

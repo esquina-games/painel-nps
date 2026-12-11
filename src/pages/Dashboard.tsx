@@ -1,32 +1,21 @@
 import { useCustom, useLogout } from "@refinedev/core";
 import { useNavigate } from "react-router-dom";
-import { useEffect } from "react";
-import type { NpsDados } from "../config";
+import { useEffect, type CSSProperties } from "react";
+import type { PainelDados, SurveyZone } from "../config";
 
-function categoria(nota: number): "promotor" | "neutro" | "detrator" {
-  if (nota >= 9) return "promotor";
-  if (nota >= 7) return "neutro";
-  return "detrator";
-}
+// Tudo o que é exibido aqui vem do payload do n8n para a Company da
+// sessão (título, pergunta, escala, zonas, rótulos, score, resumo, tema).
+// Nada é hardcoded para uma pesquisa específica nem para um público
+// específico: o termo genérico para quem respondeu é "Respondente".
 
-function rotuloCategoria(nota: number): string {
-  if (nota >= 9) return "Promotor";
-  if (nota >= 7) return "Neutro";
-  return "Detrator";
-}
-
-// Frase em linguagem simples para o dono da clínica ler o score.
-function veredito(scoreNps: number, total: number): string {
-  if (total === 0) return "Ainda não há respostas para avaliar.";
-  if (scoreNps >= 50) return "Seus pacientes recomendam você.";
-  if (scoreNps >= 0) return "Seus pacientes estão divididos — há espaço para encantar mais.";
-  return "Mais detratores que promotores — vale olhar os comentários.";
+function zonaDaNota(zones: SurveyZone[], nota: number): SurveyZone | undefined {
+  return zones.find((z) => nota >= z.from && nota <= z.to);
 }
 
 export function Dashboard() {
   const navigate = useNavigate();
   const { mutate: logout } = useLogout();
-  const { query, result } = useCustom<NpsDados>({
+  const { query, result } = useCustom<PainelDados>({
     url: "dados",
     method: "get",
   });
@@ -68,69 +57,104 @@ export function Dashboard() {
     );
   }
 
-  const scoreNps =
-    dados.total > 0
-      ? Math.round(((dados.promotores - dados.detratores) / dados.total) * 100)
-      : 0;
-  const media = Math.max(0, Math.min(10, Number(dados.media) || 0));
+  const { survey, theme, counts } = dados;
+  const zones = survey.zones;
+  const escalaTotal = survey.scaleMax - survey.scaleMin || 1;
+  const media = dados.media === null ? null : Math.max(survey.scaleMin, Math.min(survey.scaleMax, dados.media));
   const pct = (n: number) => (dados.total > 0 ? (n / dados.total) * 100 : 0);
 
+  // Tema da Company (vem do backend) aplicado como variáveis CSS.
+  const estiloTema = {
+    "--ink": theme.ink,
+    "--paper": theme.paper,
+    "--surface": theme.surface,
+    "--muted": theme.muted,
+    "--accent": theme.accent,
+    "--line": theme.line,
+    "--good": theme.good,
+    "--mid": theme.mid,
+    "--bad": theme.bad,
+    "--good-soft": theme.goodSoft,
+    "--mid-soft": theme.midSoft,
+    "--bad-soft": theme.badSoft,
+    "--good-text": theme.goodText,
+    "--mid-text": theme.midText,
+    "--bad-text": theme.badText,
+  } as CSSProperties;
+
   return (
-    <div className="page">
+    <div className="page" style={estiloTema}>
       <header className="topbar">
         <div>
           <h1>{dados.companyName}</h1>
-          <p>Respostas da pesquisa de satisfação da sua empresa</p>
+          <p>{survey.title}</p>
         </div>
         <button className="secondary" onClick={() => logout()}>Sair</button>
       </header>
 
-      {/* Herói: um painel só, com o score em Fraunces gigante, a régua
-          0–10 com o marcador na nota média e a distribuição empilhada. */}
-      <section className="hero" aria-label="Resumo da pesquisa">
+      {/* Herói: um painel só, com o score em Fraunces gigante, a escala
+          com o marcador na nota média e a distribuição empilhada. */}
+      <section className="hero" aria-label={survey.title}>
         <div className="hero-topo">
-          <div className="hero-score" aria-label={`Score NPS ${scoreNps}`}>
-            {scoreNps}
-            <small> /100</small>
+          <div className="hero-score" aria-label={`${survey.score.label} ${survey.score.value}`}>
+            {survey.score.value}
+            <small> /{survey.score.max}</small>
           </div>
-          <p className="hero-veredito">{veredito(scoreNps, dados.total)}</p>
+          <p className="hero-veredito">{survey.summary}</p>
         </div>
         <p className="hero-meta">
           <b>{dados.total} {dados.total === 1 ? "resposta" : "respostas"}</b>
-          {" · "}nota média <b>{dados.media}</b>
+          {media !== null && (
+            <>
+              {" · "}nota média <b>{media}</b>
+            </>
+          )}
         </p>
 
         <div className="regua sobre-escuro">
           <div
             className="regua-trilho"
             role="img"
-            aria-label={`Nota média ${dados.media} numa escala de 0 a 10: 0 a 6 detratores, 7 e 8 neutros, 9 e 10 promotores`}
+            aria-label={`${survey.question} Escala de ${survey.scaleMin} a ${survey.scaleMax}.`}
           >
-            <div className="regua-zona detratores" />
-            <div className="regua-zona neutros" />
-            <div className="regua-zona promotores" />
-            <div className="regua-marcador" style={{ left: `${(media / 10) * 100}%` }} />
+            {zones.map((z) => (
+              <div
+                key={z.key}
+                className={`regua-zona zona-${z.tone}`}
+                style={{ flex: `${z.to - z.from + 1} 1 0` }}
+              />
+            ))}
+            {media !== null && (
+              <div
+                className="regua-marcador"
+                style={{ left: `${((media - survey.scaleMin) / escalaTotal) * 100}%` }}
+              />
+            )}
           </div>
           <div className="regua-rotulos" aria-hidden="true">
-            <span><b>0</b></span>
-            <span><b>5</b></span>
-            <span><b>10</b></span>
+            <span><b>{survey.scaleMin}</b></span>
+            <span><b>{Math.round((survey.scaleMin + survey.scaleMax) / 2)}</b></span>
+            <span><b>{survey.scaleMax}</b></span>
           </div>
         </div>
 
         <div
           className="distribuicao"
           role="img"
-          aria-label={`${dados.promotores} promotores, ${dados.neutros} neutros e ${dados.detratores} detratores`}
+          aria-label={zones.map((z) => `${counts[z.key] ?? 0} ${z.label.toLowerCase()}`).join(", ")}
         >
-          <div className="seg-promotores" style={{ width: `${pct(dados.promotores)}%` }} />
-          <div className="seg-neutros" style={{ width: `${pct(dados.neutros)}%` }} />
-          <div className="seg-detratores" style={{ width: `${pct(dados.detratores)}%` }} />
+          {zones.map((z) => (
+            <div
+              key={z.key}
+              className={`seg-${z.tone}`}
+              style={{ width: `${pct(counts[z.key] ?? 0)}%` }}
+            />
+          ))}
         </div>
         <div className="distribuicao-legenda">
-          <span><b>{dados.promotores}</b> promotores</span>
-          <span><b>{dados.neutros}</b> neutros</span>
-          <span><b>{dados.detratores}</b> detratores</span>
+          {zones.map((z) => (
+            <span key={z.key}><b>{counts[z.key] ?? 0}</b> {z.label.toLowerCase()}</span>
+          ))}
         </div>
       </section>
 
@@ -139,9 +163,10 @@ export function Dashboard() {
           <h2>Respostas</h2>
           <p>{dados.total} {dados.total === 1 ? "resposta" : "respostas"} no total</p>
         </div>
+        <p className="muted small">{survey.question}</p>
         {dados.respostas.length === 0 ? (
           <p className="muted">
-            Ainda não há respostas registradas. Quando um paciente responder a
+            Ainda não há respostas registradas. Quando alguém responder a
             pesquisa, a nota e o comentário aparecem aqui.
           </p>
         ) : (
@@ -149,26 +174,29 @@ export function Dashboard() {
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Paciente</th>
+                  <th scope="col">Respondente</th>
                   <th scope="col">Nota</th>
                   <th scope="col">Data</th>
                   <th scope="col">Comentário</th>
                 </tr>
               </thead>
               <tbody>
-                {dados.respostas.map((r, i) => (
-                  <tr key={`${r.personName}-${r.data}-${i}`}>
-                    <td className="nome">{r.personName}</td>
-                    <td>
-                      <span className={`nota ${categoria(r.nota)}`}>
-                        <span className="nota-valor">{r.nota}</span>
-                        {rotuloCategoria(r.nota)}
-                      </span>
-                    </td>
-                    <td className="data">{r.data}</td>
-                    <td className="comentario">{r.comentario || "—"}</td>
-                  </tr>
-                ))}
+                {dados.respostas.map((r, i) => {
+                  const zona = zonaDaNota(zones, r.nota);
+                  return (
+                    <tr key={`${r.respondentName}-${r.data}-${i}`}>
+                      <td className="nome">{r.respondentName}</td>
+                      <td>
+                        <span className={`nota ${zona ? `tone-${zona.tone}` : ""}`}>
+                          <span className="nota-valor">{r.nota}</span>
+                          {zona ? zona.label : ""}
+                        </span>
+                      </td>
+                      <td className="data">{r.data}</td>
+                      <td className="comentario">{r.comentario || "—"}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
